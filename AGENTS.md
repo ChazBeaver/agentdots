@@ -17,6 +17,10 @@ These instructions apply to developing this repository.
   Every directory under `skills/` is active and must pass package validation;
   keep drafts elsewhere. `scripts/validate-skills.py` is the shared validation
   entrypoint used by installation and diagnostics.
+- `install.sh` exists so every personal repository installs the same way
+  (`./install.sh full`, or `--non-interactive` from Setupdots). It only runs
+  `sync.sh` and then `doctor.sh`; keep installation logic in `sync.sh` and
+  its libraries. `scripts/backup.sh` runs inside sync.
 - Backups and client state stay local. Follow the shared rules about secrets
   and Git authorization; leave changes uncommitted unless asked to commit.
 
@@ -34,6 +38,7 @@ an existing issue or plan; a new file is not required for every change.
 
 ```bash
 ./test.sh            # isolated regression fixtures; no client installation
+./install.sh list    # read-only: the single "full" profile
 ./sync.sh            # after changing installed sources or client targets
 ./doctor.sh          # read-only; success ends with "All checks passed."
 ```

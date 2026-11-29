@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 IFS=$'\n\t'
-# agentdots/backup.sh
+# agentdots/scripts/backup.sh
 # Before sync replaces anything, copy REAL (non-symlink) directories that share
 # a name with a repo skill into backups/<timestamp>/<tool>/<name>.
 # Symlinks are never backed up: they are cheap to recreate and carry no data.
 # Safe to run on its own; sync.sh calls it automatically.
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")" &>/dev/null && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")/.." &>/dev/null && pwd)"
 SKILLS_DIR="$SCRIPT_DIR/skills"
 BACKUP_ROOT="$SCRIPT_DIR/backups"
 

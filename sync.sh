@@ -53,7 +53,7 @@ echo
 
 # ---- Backup anything real that would be replaced ----
 log_step "Backing up real directories that sync would replace..."
-"$SCRIPT_DIR/backup.sh"
+"$SCRIPT_DIR/scripts/backup.sh"
 echo
 
 # ---- Symlink sync ----

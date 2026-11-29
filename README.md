@@ -90,7 +90,8 @@ Individual entrypoints take no arguments:
 
 | Example | Effect |
 | --- | --- |
-| `./backup.sh` | Copy conflicting real skills and instruction files into `backups/<timestamp>/`; leave originals in place. Sync calls this automatically. |
+| `bash scripts/backup.sh` | Copy conflicting real skills and instruction files into `backups/<timestamp>/`; leave originals in place. Sync calls this automatically. |
+| `./install.sh full` | Install on a machine: runs sync, then doctor. `./install.sh list` and `./install.sh check` change nothing; add `--non-interactive` for the unattended run Setupdots uses. Takes these words; the others below take no arguments. |
 | `./sync.sh` | Validate active skills and check collisions, then apply the repo to all targets, including tools not installed yet. |
 | `./doctor.sh` | Run both checks below; exit nonzero on drift. |
 | `./test.sh` | Run all isolated regression suites; continue after a failed suite and return nonzero if any fail. |
@@ -212,8 +213,9 @@ ownership decision.
 | `scripts/validate-skills.py` | Read-only metadata and bundled-reference validation; prints active skill paths only when all packages pass. |
 | `lib/env.sh` | Persists `AGENT_DOTS_DIR` and the alias. |
 | `lib/log.sh`, `lib/detect.sh` | Verbatim from appdots. |
+| `install.sh` | The same entry point every personal repository has: sync, then doctor. |
 | `sync.sh` | Backup, link every skill into every target, prune stale links. |
-| `backup.sh` | Copies any real (non-symlink) directory sync would replace into `backups/<timestamp>/`. Runs inside sync. |
+| `scripts/backup.sh` | Copies any real (non-symlink) directory sync would replace into `backups/<timestamp>/`. Runs inside sync. |
 | `doctor.sh`, `doctor/*.sh` | Read-only drift checks. Non-zero exit on drift. |
 | `test.sh`, `tests/` | Regression entrypoint and temporary fixtures; no live client installation. |
 | `skills/plan-change/templates/task-brief.md` | Canonical outcome, scope, acceptance, and evidence template; `docs/templates/task-brief.md` links to it. |
@@ -314,7 +316,7 @@ automatic adoption of foreign skill links.
   checkout recorded in the environment file. Non-colliding foreign skill
   links remain informational and are left alone.
 - Real files and directories at managed targets retain the existing recovery
-  workflow: `backup.sh` copies them aside before sync replaces them. Global
+  workflow: `scripts/backup.sh` copies them aside before sync replaces them. Global
   instruction links retain their existing replacement behavior.
 - Sync manages `<target>/<skill-name>`, the global instruction paths listed
   above, and its entries in `~/.dotfiles-env.sh`.

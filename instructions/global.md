@@ -20,23 +20,40 @@ implements registration, its own installer exports its location from
 
 | Repository | Owns | Install / converge / verify | Env var |
 | --- | --- | --- | --- |
-| setupdots | New-machine coordination and one-time initial preferences, including the first theme selection | Planned: `install.sh`, `doctor.sh`; no routine `sync.sh` | `SETUP_DOTS_DIR` (planned) |
-| appdots | Application configs, shell, packages for Linux and macOS | `sync.sh`, `doctor.sh` | `APP_DOTS_DIR` |
-| hyprdots | Hyprland, Omarchy shell, pinned Omarchy plugins and themes | `sync.sh`, `doctor.sh`, `tests/` | `HYPR_DOTS_DIR` |
+| setupdots | New-machine coordination: clones the other repositories and runs each one's installer in a chosen build (`config/builds.tsv`); one-time initial preferences, including the first theme selection | `plan.sh`, `install.sh list`, `install.sh BUILD`, `doctor.sh`, `test.sh`; no routine `sync.sh` | `SETUP_DOTS_DIR` |
+| appdots | Application configs, shell, and applications for any Linux (pacman or apt; Omarchy not required) and macOS, organised into groups and profiles (`lite`, `full`, add-ons such as `devops`) | `install.sh` (`list`, `lite`, `full`, `add GROUP`), `sync.sh`, `doctor.sh`, `test.sh` | `APP_DOTS_DIR` |
+| hyprdots | Hyprland, Omarchy shell, pinned Omarchy plugins and themes, and an optional `apps` package group | `install.sh` (`list`, `core`, `full`), `sync.sh`, `doctor.sh`, `tests/` | `HYPR_DOTS_DIR` |
 | cyberdots | Optional, removable security and situational-awareness tooling for Omarchy | `install.sh`, `sync.sh`, `uninstall.sh`, `doctor.sh`, `tests/` | `CYBER_DOTS_DIR` |
-| agentdots | Global agent rules (this file) and portable skills | `sync.sh`, `doctor.sh` | `AGENT_DOTS_DIR` |
-| wikinotes | DevOps notes, snippets, study plans, project plans, fzf search | `install.sh` | `WIKINOTES_DIR` |
-| omarchy-theme-vault | Personally maintained Omarchy themes and their wallpaper assets; hyprdots pins it by commit | `install.sh` registers the working clone; themes managed through hyprdots `themes.sh` | `OMARCHY_THEME_VAULT_DIR` |
+| agentdots | Global agent rules (this file) and portable skills | `install.sh full`, `sync.sh`, `doctor.sh`, `test.sh` | `AGENT_DOTS_DIR` |
+| wikinotes | DevOps notes, snippets, study plans, project plans, fzf search | `install.sh`, `doctor.sh`, `test.sh` | `WIKINOTES_DIR` |
+| omarchy-theme-vault | Personally maintained Omarchy themes and their wallpaper assets; hyprdots pins it by commit | `install.sh` registers the working clone, `doctor.sh`, `test.sh`; themes managed through hyprdots `themes.sh` | `OMARCHY_THEME_VAULT_DIR` |
 
-Setupdots currently contains documentation and planning only. For new-machine
-coordination or initial-preference work, read
-`~/Projects/home/setupdots/AGENTS.md` and the ADRs it links. Keep the detailed
-architecture and preference lifecycle there; this table identifies the owner.
+Every repository follows one convention: `./install.sh` installs it or
+changes what is installed, `./doctor.sh` is a read-only health check,
+`./test.sh` runs its isolated fixtures, and `./sync.sh` exists where there is
+something to re-apply after a pull or an edit. Helper scripts live under
+`scripts/`; do not add other top-level scripts. Setupdots installs every
+repository through that `./install.sh`. A manual install asks for the sudo
+password once; `--non-interactive` never prompts and needs password-free sudo
+where packages are installed, which only the user grants (Setupdots'
+`scripts/unattended-sudo.sh`). Never run an install, `enable`, or `disable`
+to test a change; `list`, `check`, `doctor.sh`, and `test.sh` are read-only.
+
+Each repository defines its own install options: named groups of what it
+installs, profiles that list groups, and add-on groups requested by name.
+Its `./install.sh list` prints that menu, and `./install.sh PROFILE` or
+`./install.sh add GROUP` installs by hand; adding `--non-interactive` gives
+the unattended run Setupdots uses. Setupdots only passes profile and
+group names to the owners; what a profile contains is changed in the owning
+repository's lists, never in Setupdots. For new-machine coordination, builds,
+or initial-preference work, read `~/Projects/home/setupdots/AGENTS.md` and the
+ADRs it links. Keep the detailed architecture and preference lifecycle there;
+this table identifies the owner.
 
 When an installed repository's `cd` alias or env var is missing, check
 `~/.dotfiles-env.sh` first, then re-run its documented registration/convergence
-command. Do not treat planned commands or registration as installed features
-to repair. When a symlink or package is wrong, run the owning repository's
+command. Do not treat a command a repository does not have as an installed
+feature to repair. When a symlink or package is wrong, run the owning repository's
 `doctor.sh` if it provides one; otherwise follow its documented checks.
 
 Put a file in the repository that owns its concern. Skills never go in appdots
